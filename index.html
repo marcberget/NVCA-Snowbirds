@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marc & Lori Retirement Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial, sans-serif; margin: 24px; color:#222; }
+h1 { margin-bottom: 6px; }
+p.note { color:#555; max-width: 1000px; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
+.card { border:1px solid #ddd; border-radius:12px; padding:16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+img { width:100%; height:auto; border-radius:8px; }
+.small { font-size: 14px; color:#555; }
+ul { line-height:1.5; }
+</style>
+</head>
+<body>
+<h1>Marc & Lori Retirement Dashboard</h1>
+<p class="note">
+This dashboard is a planning view based on the assumptions discussed in chat: ~$3.00M portfolio, $200K starting after-tax spending,
+6% nominal return, 2.5% inflation, VA disability of $18.8K/year, Lori Social Security starting in 2034, and Marc Social Security starting in 2037.
+Use it as a reference dashboard, not a tax return or legal document.
+</p>
+
+<div class="grid">
+  <div class="card">
+    <h2>Income vs Spending Timeline</h2>
+    <img src="income_vs_spending.png" alt="Income vs spending timeline">
+    <p class="small">Shows spending, guaranteed income, and required portfolio withdrawals through time.</p>
+  </div>
+
+  <div class="card">
+    <h2>Portfolio Trajectory Scenarios</h2>
+    <img src="portfolio_monte_carlo.png" alt="Portfolio scenario chart">
+    <p class="small">Median and percentile paths under a simple return simulation compared with the deterministic 6% path.</p>
+  </div>
+
+  <div class="card">
+    <h2>Roth Conversion Progress</h2>
+    <img src="roth_conversion_progress.png" alt="Roth conversion progress chart">
+    <p class="small">Conceptual view of Traditional IRA shrinking while Roth grows under annual conversions.</p>
+  </div>
+
+  <div class="card">
+    <h2>Withdrawal Rate Trend</h2>
+    <img src="withdrawal_rate_trend.png" alt="Withdrawal rate trend chart">
+    <p class="small">Tracks how the withdrawal rate falls as Social Security begins and guaranteed income grows.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-top:24px;">
+  <h2>Quick Hosting Options</h2>
+  <ul>
+    <li><strong>GitHub Pages:</strong> Create a repo, upload these files, enable Pages, and use the generated site link.</li>
+    <li><strong>Netlify Drop:</strong> Drag the whole folder or ZIP file onto Netlify Drop for an instant shareable URL.</li>
+    <li><strong>Notion:</strong> Upload the images and copy the notes into a shared Notion page called “Retirement Dashboard”.</li>
+    <li><strong>Google Drive / iCloud:</strong> Keep the HTML and image files together and open the HTML locally on any device.</li>
+  </ul>
+</div>
+</body>
+</html>
