@@ -1,62 +1,63 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
 <meta charset="utf-8">
-<title>Marc & Lori Retirement Dashboard</title>
+<title>Marc & Lori Retirement Dashboard v2</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body { font-family: Arial, sans-serif; margin: 24px; color:#222; }
-h1 { margin-bottom: 6px; }
-p.note { color:#555; max-width: 1000px; }
-.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
-.card { border:1px solid #ddd; border-radius:12px; padding:16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-img { width:100%; height:auto; border-radius:8px; }
-.small { font-size: 14px; color:#555; }
-ul { line-height:1.5; }
-</style>
-</head>
-<body>
-<h1>Marc & Lori Retirement Dashboard</h1>
-<p class="note">
-This dashboard is a planning view based on the assumptions discussed in chat: ~$3.00M portfolio, $200K starting after-tax spending,
-6% nominal return, 2.5% inflation, VA disability of $18.8K/year, Lori Social Security starting in 2034, and Marc Social Security starting in 2037.
-Use it as a reference dashboard, not a tax return or legal document.
-</p>
-
-<div class="grid">
-  <div class="card">
-    <h2>Income vs Spending Timeline</h2>
-    <img src="income_vs_spending.png" alt="Income vs spending timeline">
-    <p class="small">Shows spending, guaranteed income, and required portfolio withdrawals through time.</p>
-  </div>
-
-  <div class="card">
-    <h2>Portfolio Trajectory Scenarios</h2>
-    <img src="portfolio_monte_carlo.png" alt="Portfolio scenario chart">
-    <p class="small">Median and percentile paths under a simple return simulation compared with the deterministic 6% path.</p>
-  </div>
-
-  <div class="card">
-    <h2>Roth Conversion Progress</h2>
-    <img src="roth_conversion_progress.png" alt="Roth conversion progress chart">
-    <p class="small">Conceptual view of Traditional IRA shrinking while Roth grows under annual conversions.</p>
-  </div>
-
-  <div class="card">
-    <h2>Withdrawal Rate Trend</h2>
-    <img src="withdrawal_rate_trend.png" alt="Withdrawal rate trend chart">
-    <p class="small">Tracks how the withdrawal rate falls as Social Security begins and guaranteed income grows.</p>
-  </div>
+body{font-family:Arial,sans-serif;background:#f5f7fa;margin:0;padding:24px;color:#1f2937}
+h1{margin:0 0 8px 0}.sub{color:#6b7280;margin:0 0 18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:20px}
+.card{background:white;border:1px solid #d7dde5;border-radius:12px;padding:16px}
+.metric{font-size:28px;font-weight:700;margin-top:4px}.label{font-size:13px;color:#6b7280}
+.chart{background:white;border:1px solid #d7dde5;border-radius:12px;padding:16px;margin-bottom:18px}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}th{background:#eef4f9}
+.note{font-size:13px;color:#6b7280;line-height:1.5}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<h1>Marc & Lori Retirement Command Center v2</h1>
+<p class="sub">Driven by <strong>retirement_data_v2.csv</strong>. Update the CSV in Excel and refresh this page.</p>
+<div class="grid" id="summary"></div>
+<div class="two">
+<div>
+<div class="chart"><canvas id="incomeChart"></canvas></div>
+<div class="chart"><canvas id="portfolioChart"></canvas></div>
+<div class="chart"><canvas id="spendingChart"></canvas></div>
+<div class="chart"><canvas id="rothHelocChart"></canvas></div>
 </div>
-
-<div class="card" style="margin-top:24px;">
-  <h2>Quick Hosting Options</h2>
-  <ul>
-    <li><strong>GitHub Pages:</strong> Create a repo, upload these files, enable Pages, and use the generated site link.</li>
-    <li><strong>Netlify Drop:</strong> Drag the whole folder or ZIP file onto Netlify Drop for an instant shareable URL.</li>
-    <li><strong>Notion:</strong> Upload the images and copy the notes into a shared Notion page called “Retirement Dashboard”.</li>
-    <li><strong>Google Drive / iCloud:</strong> Keep the HTML and image files together and open the HTML locally on any device.</li>
-  </ul>
-</div>
-</body>
-</html>
+<div>
+<div class="card"><h3>How to update</h3><ol class="note"><li>Open <strong>retirement_data_v2.csv</strong> in Excel.</li><li>Edit yearly values.</li><li>Save as CSV.</li><li>Refresh this page.</li></ol></div>
+<div class="card" style="margin-top:16px;"><h3>Milestone years</h3><table id="milestones"><thead><tr><th>Year</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+<div class="card" style="margin-top:16px;"><h3>Category structure</h3><ul class="note"><li>Lifestyle</li><li>Housing_CA</li><li>Housing_NV</li><li>Healthcare</li><li>Travel</li><li>Taxes</li><li>Large Misc</li><li>Contingency</li></ul></div>
+</div></div>
+<script>
+function parseCSV(text){
+ const lines=text.trim().split(/\r?\n/), headers=lines[0].split(",");
+ return lines.slice(1).map(line=>{const p=[]; let cur="",q=false;
+  for(let i=0;i<line.length;i++){const ch=line[i];
+   if(ch=='"'&&line[i+1]=='"'){cur+='"'; i++; continue;}
+   if(ch=='"'){q=!q; continue;}
+   if(ch==","&&!q){p.push(cur); cur=""; continue;}
+   cur+=ch;}
+  p.push(cur); const row={}; headers.forEach((h,idx)=>row[h]=p[idx]??""); return row;});
+}
+function fmt(n){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);}
+async function load(){
+ const resp=await fetch("retirement_data_v2.csv"); const text=await resp.text(); const rows=parseCSV(text);
+ const years=rows.map(r=>r.Year), gi=rows.map(r=>+r.GuaranteedIncome), ts=rows.map(r=>+r.TotalSpending), wd=rows.map(r=>+r.PortfolioWithdrawals), pv=rows.map(r=>+r.PortfolioValue);
+ const lifestyle=rows.map(r=>+r.Lifestyle), hca=rows.map(r=>+r.Housing_CA), hnv=rows.map(r=>+r.Housing_NV), hc=rows.map(r=>+r.Healthcare), travel=rows.map(r=>+r.Travel), taxes=rows.map(r=>+r.Taxes), misc=rows.map(r=>+r.LargeMisc), cont=rows.map(r=>+r.Contingency), conv=rows.map(r=>+r.RothConversion), heloc=rows.map(r=>+r.HELOCBalance);
+ const wr=wd.map((v,i)=>pv[i]>0?(v/pv[i])*100:0);
+ document.getElementById("summary").innerHTML=[
+  ["Starting Portfolio",fmt(pv[0])],["Latest Projected Portfolio",fmt(pv[pv.length-1])],["Guaranteed Income After SS",fmt(Math.max(...gi))],["Latest Withdrawal Rate",wr[wr.length-1].toFixed(2)+"%"]
+ ].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join("");
+ document.querySelector("#milestones tbody").innerHTML=rows.filter(r=>r.Notes&&r.Notes.trim()!=="").map(r=>`<tr><td>${r.Year}</td><td>${r.Notes}</td></tr>`).join("");
+ new Chart(document.getElementById("incomeChart"),{type:"line",data:{labels:years,datasets:[{label:"Guaranteed Income",data:gi},{label:"Total Spending",data:ts},{label:"Portfolio Withdrawals",data:wd}]},options:{responsive:true,plugins:{title:{display:true,text:"Income vs Spending Timeline"}}}});
+ new Chart(document.getElementById("portfolioChart"),{type:"line",data:{labels:years,datasets:[{label:"Portfolio Value",data:pv}]},options:{responsive:true,plugins:{title:{display:true,text:"Portfolio Projection"}}}});
+ new Chart(document.getElementById("spendingChart"),{type:"line",data:{labels:years,datasets:[{label:"Lifestyle",data:lifestyle},{label:"Housing_CA",data:hca},{label:"Housing_NV",data:hnv},{label:"Healthcare",data:hc},{label:"Travel",data:travel},{label:"Taxes",data:taxes},{label:"Large Misc",data:misc},{label:"Contingency",data:cont}]},options:{responsive:true,plugins:{title:{display:true,text:"Spending Categories"}}}});
+ new Chart(document.getElementById("rothHelocChart"),{type:"line",data:{labels:years,datasets:[{label:"Roth Conversion",data:conv},{label:"HELOC Balance",data:heloc},{label:"Withdrawal Rate %",data:wr}]},options:{responsive:true,plugins:{title:{display:true,text:"Roth Conversion / HELOC / Withdrawal Rate"}}}});
+}
+load();
+</script></body></html>
